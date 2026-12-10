@@ -82,12 +82,12 @@ SPI_Status spi_transfer(const uint8_t data, uint8_t *received) {
 		}
 	}
 
-	uint8_t temp;
+	uint8_t read;
 
-	temp = SPI1->DR;
+	read = SPI1->DR;
 
 	if (received != NULL) {
-		*received = temp;
+		*received = read;
 	}
 
 	return SPI_OK;
