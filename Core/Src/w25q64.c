@@ -36,7 +36,7 @@ static void CS_HIGH() {
 
 }
 
-FlashStatus Flash_convert_spi_status(SPI_Status status) {
+static FlashStatus Flash_convert_spi_status(SPI_Status status) {
 
 	switch (status) {
 		case SPI_OK:
@@ -49,7 +49,6 @@ FlashStatus Flash_convert_spi_status(SPI_Status status) {
 			return FLASH_ERROR_INVALID_ARGUMENT;
 			break;
 	}
-
 }
 
 static FlashStatus flash_bsy_check() {

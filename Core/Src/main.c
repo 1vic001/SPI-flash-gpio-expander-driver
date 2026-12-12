@@ -23,7 +23,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "w25q64.h"
-#include <spi_driver.h>
+#include "spi_driver.h"
+#include "mcp23s08.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -50,6 +51,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 void flash_test();
+void expander_test();
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -92,6 +94,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   spi_init();
   flash_init();
+  expander_init();
 
   flash_test();
   /* USER CODE END 2 */

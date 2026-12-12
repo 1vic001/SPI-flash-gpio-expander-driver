@@ -8,9 +8,18 @@
 #ifndef MCP23S08_H
 #define MCP23S08_H
 
+#include <stdint.h>
+#include <stdbool.h>
+
+typedef enum {
+	EXPANDER_OK,
+	EXPANDER_ERROR_INVALID_ARGUMENT,
+	EXPANDER_ERROR_TIMEOUT
+}ExpanderStatus;
 
 void expander_init();
-
+static ExpanderStatus expander_write(const uint8_t hardware_address, const uint8_t r_address, const uint8_t byte);
+static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_t r_address, uint8_t *buffer, const uint32_t length);
 
 
 #endif /* MCP23S08_H */

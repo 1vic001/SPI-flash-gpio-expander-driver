@@ -4,7 +4,6 @@
  *  Created on: Dec 9, 2026
  *      Author: wiktor
  */
-
 #include "mcp23s08.h"
 #include "stm32f411xe.h"
 #include "stm32f4xx_hal.h"
@@ -25,7 +24,6 @@ void expander_init() {
 	  GPIOA->BSRR = GPIO_BSRR_BS15;
 }
 
-uint8_t hardware_address
 static void CS_LOW() {
 	GPIOA->BSRR = GPIO_BSRR_BR15;
 }
@@ -34,24 +32,65 @@ static void CS_HIGH() {
 	GPIOA->BSRR = GPIO_BSRR_BS15;
 }
 
-static void expander_write(const uint8_t hardware_address, const uint8_t r_address, const uint8_t byte) {
+static ExpanderStatus Expander_convert_spi_status(SPI_Status status) {
+
+	switch (status) {
+		case SPI_OK:
+			return EXPANDER_OK;
+			break;
+		case SPI_ERROR_TIMEOUT:
+			return EXPANDER_ERROR_TIMEOUT;
+			break;
+		case SPI_ERROR_INVALID_ARGUMENT:
+			return EXPANDER_ERROR_INVALID_ARGUMENT;
+			break;
+	}
+
+}
+
+static ExpanderStatus expander_write(const uint8_t hardware_address, const uint8_t r_address, const uint8_t byte) {
+	if (hardware_address > 3u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (r_address > 0x0A) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
 
 	uint8_t control_byte = 0b01000000;
 
-	control_byte |= (hardware_address << 1);
+	control_byte |= ((hardware_address & 0b11) << 1);
 
 	CS_LOW();
 
-	spi_transfer(control_byte, NULL);
+	ExpanderStatus expander_status = Expander_convert_spi_status(spi_transfer(control_byte, NULL));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
 
-	spi_transfer(r_address, NULL);
-
+	expander_status = Expander_convert_spi_status(spi_transfer(r_address, NULL));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
 	spi_transfer(byte, NULL);
 
 	CS_HIGH();
+
+	return EXPANDER_OK;
 }
 
-static void expander_read(const uint8_t hardware_address, const uint8_t r_address, uint8_t *buffer, const uint32_t length) {
+static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_t r_address, uint8_t *buffer, const uint32_t length) {
+	if (hardware_address > 3u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (r_address > 0x0A) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (buffer == NULL || length == 0u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
 
 	uint8_t control_byte = 0b01000001;
 
@@ -59,16 +98,42 @@ static void expander_read(const uint8_t hardware_address, const uint8_t r_addres
 
 	CS_LOW();
 
-	spi_transfer(control_byte, NULL);
+	ExpanderStatus expander_status = Expander_convert_spi_status(spi_transfer(control_byte, NULL));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
 
-	spi_transfer(r_address, NULL);
+	expander_status = Expander_convert_spi_status(spi_transfer(r_address, NULL));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
 
 	for (uint32_t i = 0; i < length; i++) {
-		spi_transfer(0xFF, &buffer[i]);
+		expander_status = Expander_convert_spi_status(spi_transfer(0xFF, &buffer[i]));
+		if (expander_status != EXPANDER_OK) {
+			return expander_status;
+		}
 	}
 
 	CS_HIGH();
 
+	return EXPANDER_OK;
+}
+
+static ExpanderStatus expander_set_sequential_mode(const uint8_t hardware_address, bool enabled) {
+	ExpanderStatus expander_status = FLASH_OK;
+	uint8_t byte = 0;
+	expander_read(hardware_address, 0x05, &byte, sizeof(byte));
+
+	if (enabled) {
+		byte &= ~(0b1 << 5u);
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x05, byte));
+	} else {
+		byte |= (0b1 << 5u);
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x05, byte));
+	}
+
+	return expander_status;
 }
 
 
