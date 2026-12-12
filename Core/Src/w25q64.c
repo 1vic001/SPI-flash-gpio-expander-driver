@@ -48,6 +48,9 @@ static FlashStatus Flash_convert_spi_status(SPI_Status status) {
 		case SPI_ERROR_INVALID_ARGUMENT:
 			return FLASH_ERROR_INVALID_ARGUMENT;
 			break;
+		default:
+			return FLASH_ERROR_UNKNOWN;
+			break;
 	}
 }
 

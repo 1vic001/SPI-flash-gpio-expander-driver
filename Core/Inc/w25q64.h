@@ -21,6 +21,7 @@ typedef enum {
     FLASH_ERROR_INVALID_ARGUMENT,
     FLASH_ERROR_WRITE_ENABLE,
 	FLASH_ERROR_NO_PROGRESS,
+	FLASH_ERROR_UNKNOWN,
 } FlashStatus;
 
 void flash_init();

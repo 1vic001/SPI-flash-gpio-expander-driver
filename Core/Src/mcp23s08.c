@@ -44,6 +44,8 @@ static ExpanderStatus Expander_convert_spi_status(SPI_Status status) {
 		case SPI_ERROR_INVALID_ARGUMENT:
 			return EXPANDER_ERROR_INVALID_ARGUMENT;
 			break;
+		default:
+			return EXPANDER_ERROR_UNKNOWN;
 	}
 
 }
@@ -65,14 +67,21 @@ static ExpanderStatus expander_write(const uint8_t hardware_address, const uint8
 
 	ExpanderStatus expander_status = Expander_convert_spi_status(spi_transfer(control_byte, NULL));
 	if (expander_status != EXPANDER_OK) {
+		CS_HIGH();
 		return expander_status;
 	}
 
 	expander_status = Expander_convert_spi_status(spi_transfer(r_address, NULL));
 	if (expander_status != EXPANDER_OK) {
+		CS_HIGH();
 		return expander_status;
 	}
-	spi_transfer(byte, NULL);
+
+	expander_status = Expander_convert_spi_status(spi_transfer(byte, NULL));
+	if (expander_status != EXPANDER_OK) {
+		CS_HIGH();
+		return expander_status;
+	}
 
 	CS_HIGH();
 
@@ -100,17 +109,20 @@ static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_
 
 	ExpanderStatus expander_status = Expander_convert_spi_status(spi_transfer(control_byte, NULL));
 	if (expander_status != EXPANDER_OK) {
+		CS_HIGH();
 		return expander_status;
 	}
 
 	expander_status = Expander_convert_spi_status(spi_transfer(r_address, NULL));
 	if (expander_status != EXPANDER_OK) {
+		CS_HIGH();
 		return expander_status;
 	}
 
 	for (uint32_t i = 0; i < length; i++) {
 		expander_status = Expander_convert_spi_status(spi_transfer(0xFF, &buffer[i]));
 		if (expander_status != EXPANDER_OK) {
+			CS_HIGH();
 			return expander_status;
 		}
 	}
@@ -121,9 +133,11 @@ static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_
 }
 
 static ExpanderStatus expander_set_sequential_mode(const uint8_t hardware_address, bool enabled) {
-	ExpanderStatus expander_status = FLASH_OK;
 	uint8_t byte = 0;
-	expander_read(hardware_address, 0x05, &byte, sizeof(byte));
+	ExpanderStatus expander_status = Expander_convert_spi_status(expander_read(hardware_address, 0x05, &byte, sizeof(byte)));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
 
 	if (enabled) {
 		byte &= ~(0b1 << 5u);
