@@ -18,6 +18,27 @@ typedef enum {
 	EXPANDER_ERROR_UNKNOWN
 }ExpanderStatus;
 
+typedef enum {
+	GPIO_OUTPUT,
+	GPIO_INPUT,
+}EXPANDER_GPIO_MODE;
+
+typedef enum {
+	GP0,
+	GP1,
+	GP2,
+	GP3,
+	GP4,
+	GP5,
+	GP6,
+	GP7,
+}EXPANDER_GPIO_PIN;
+
+typedef enum {
+	LOW,
+	HIGH,
+}GPIO_STATE;
+
 void expander_init();
 static ExpanderStatus expander_write(const uint8_t hardware_address, const uint8_t r_address, const uint8_t byte);
 static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_t r_address, uint8_t *buffer, const uint32_t length);

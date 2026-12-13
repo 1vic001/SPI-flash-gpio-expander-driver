@@ -150,4 +150,91 @@ static ExpanderStatus expander_set_sequential_mode(const uint8_t hardware_addres
 	return expander_status;
 }
 
+ExpanderStatus expander_pin_mode(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, EXPANDER_GPIO_MODE mode) {
+	if (hardware_address > 3u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (pin > 7) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (mode > 1) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	uint8_t byte = 0;
+	ExpanderStatus expander_status = Expander_convert_spi_status(expander_read(hardware_address, 0x00, &byte, sizeof(byte)));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
+
+	if (mode == GPIO_OUTPUT) {
+		byte &= ~(1u << (uint8_t)(pin));
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x00, byte));
+	} else {
+		byte |= (1u << (uint8_t)(pin));
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x00, byte));
+	}
+
+	return expander_status;
+}
+
+ExpanderStatus expander_digital_write(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, GPIO_STATE state) {
+	if (hardware_address > 3u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (pin > 7u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (state > 1u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	uint8_t byte = 0;
+	ExpanderStatus expander_status = Expander_convert_spi_status(expander_read(hardware_address, 0x0A, &byte, sizeof(byte)));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
+
+	if (state == LOW) {
+		byte &= ~(1u << (uint8_t)(pin));
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x0A, byte));
+	} else {
+		byte |= (1u << (uint8_t)(pin));
+		expander_status = Expander_convert_spi_status(expander_write(hardware_address, 0x0A, byte));
+	}
+
+	return expander_status;
+}
+
+ExpanderStatus expander_digital_read(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, GPIO_STATE *state) {
+	if (hardware_address > 3u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (pin > 7u) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (state == NULL) {
+		return EXPANDER_ERROR_INVALID_ARGUMENT;
+	}
+
+	uint8_t byte = 0;
+	ExpanderStatus expander_status = Expander_convert_spi_status(expander_read(hardware_address, 0x09, &byte, sizeof(byte)));
+	if (expander_status != EXPANDER_OK) {
+		return expander_status;
+	}
+
+	if ((byte & (1u << (uint8_t)(pin))) == 0) {
+		*state = LOW;
+	} else {
+		*state = HIGH;
+	}
+
+	return expander_status;
+}
 
