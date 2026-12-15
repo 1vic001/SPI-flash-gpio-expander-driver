@@ -97,6 +97,7 @@ int main(void)
   expander_init();
 
   flash_test();
+  expander_test();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -255,6 +256,31 @@ void flash_test() {
 	  status = flash_read(7999997, receive, 3);
 }
 
+void expander_test() {
+	ExpanderStatus status = EXPANDER_OK;
+	uint8_t settings = 0;
+	GPIO_STATE read1 = LOW;
+	GPIO_STATE read2 = LOW;
+	status = expander_write_port(0b00, 0b00000000);
+
+	status = expander_pin_mode(0b00, GP3, GPIO_OUTPUT);
+	status = expander_pin_mode(0b00, GP2, GPIO_OUTPUT);
+	status = expander_pin_mode(0b00, GP7, GPIO_OUTPUT);
+
+	status = expander_pin_mode(0b00, GP1, GPIO_OUTPUT);
+
+	status = expander_digital_write(0b00, GP3, HIGH);
+	status = expander_digital_write(0b00, GP2, LOW);
+	status = expander_write_port(0b00, 0b11111110);
+	status = expander_read_port(0b00, &settings);
+	status = expander_digital_read(0b00, GP3, &read1);
+	status = expander_digital_read(0b00, GP2, &read2);
+
+
+	//status = expander_write_port(00, 0b00100110);
+	//status = expander_read_port(00, &settings);
+
+}
 
 /* USER CODE END 4 */
 

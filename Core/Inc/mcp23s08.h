@@ -40,8 +40,11 @@ typedef enum {
 }GPIO_STATE;
 
 void expander_init();
-static ExpanderStatus expander_write(const uint8_t hardware_address, const uint8_t r_address, const uint8_t byte);
-static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_t r_address, uint8_t *buffer, const uint32_t length);
-
+ExpanderStatus expander_set_sequential_mode(const uint8_t hardware_address, bool enabled);
+ExpanderStatus expander_pin_mode(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, EXPANDER_GPIO_MODE mode);
+ExpanderStatus expander_digital_write(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, GPIO_STATE state);
+ExpanderStatus expander_digital_read(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, GPIO_STATE *state);
+ExpanderStatus expander_write_port(const uint8_t hardware_address, const uint8_t settings);
+ExpanderStatus expander_read_port(const uint8_t hardware_address, uint8_t *buffer);
 
 #endif /* MCP23S08_H */
