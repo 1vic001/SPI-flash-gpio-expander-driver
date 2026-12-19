@@ -364,13 +364,4 @@ FlashStatus flash_sector_erase(uint32_t address) {
 
 }
 
-void SPI1_IRQHandler() {
-	if (SPI1->SR & SPI_SR_TXE) {
-
-	}
-
-	if (SPI1->SR & SPI_SR_RXNE) {
-
-	}
-}
 

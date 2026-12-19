@@ -24,7 +24,7 @@ typedef enum {
 	FLASH_ERROR_UNKNOWN,
 } FlashStatus;
 
-void flash_init();
+void flash_init(void);
 FlashStatus flash_read_status1(uint8_t *status);
 FlashStatus flash_jedec_id(uint8_t *jedec_id, size_t arr_size);
 FlashStatus flash_write_enable();

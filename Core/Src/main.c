@@ -95,9 +95,6 @@ int main(void)
   spi_init();
   flash_init();
   expander_init();
-
-  flash_test();
-  expander_test();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -230,57 +227,7 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-void flash_test() {
-	  FlashStatus status = FLASH_OK;
 
-	  uint8_t jedec_id[3] = {0};
-
-	  status = flash_jedec_id(jedec_id, sizeof(jedec_id));
-
-	  status = flash_write_enable();
-
-	  uint8_t status1register = 0;
-
-	  status = flash_read_status1(&status1register);
-
-	  status = flash_sector_erase(7999997);
-
-	  uint8_t receive[3] = {0};
-
-	  status = flash_read(7999997, receive, sizeof(receive));
-
-	  uint8_t transmit[3] = {0xA5};
-
-	  status = flash_write(7999997, transmit, 3);
-
-	  status = flash_read(7999997, receive, 3);
-}
-
-void expander_test() {
-	ExpanderStatus status = EXPANDER_OK;
-	uint8_t settings = 0;
-	GPIO_STATE read1 = LOW;
-	GPIO_STATE read2 = LOW;
-	status = expander_write_port(0b00, 0b00000000);
-
-	status = expander_pin_mode(0b00, GP3, GPIO_OUTPUT);
-	status = expander_pin_mode(0b00, GP2, GPIO_OUTPUT);
-	status = expander_pin_mode(0b00, GP7, GPIO_OUTPUT);
-
-	status = expander_pin_mode(0b00, GP1, GPIO_OUTPUT);
-
-	status = expander_digital_write(0b00, GP3, HIGH);
-	status = expander_digital_write(0b00, GP2, LOW);
-	status = expander_write_port(0b00, 0b11111110);
-	status = expander_read_port(0b00, &settings);
-	status = expander_digital_read(0b00, GP3, &read1);
-	status = expander_digital_read(0b00, GP2, &read2);
-
-
-	//status = expander_write_port(00, 0b00100110);
-	//status = expander_read_port(00, &settings);
-
-}
 
 /* USER CODE END 4 */
 

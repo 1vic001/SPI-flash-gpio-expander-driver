@@ -19,8 +19,8 @@ typedef enum {
 }ExpanderStatus;
 
 typedef enum {
-	GPIO_OUTPUT,
-	GPIO_INPUT,
+	EXPANDER_GPIO_OUTPUT,
+	EXPANDER_GPIO_INPUT,
 }EXPANDER_GPIO_MODE;
 
 typedef enum {
@@ -35,11 +35,11 @@ typedef enum {
 }EXPANDER_GPIO_PIN;
 
 typedef enum {
-	LOW,
-	HIGH,
+	EXPANDER_LOW,
+	EXPANDER_HIGH,
 }GPIO_STATE;
 
-void expander_init();
+void expander_init(void);
 ExpanderStatus expander_set_sequential_mode(const uint8_t hardware_address, bool enabled);
 ExpanderStatus expander_pin_mode(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, EXPANDER_GPIO_MODE mode);
 ExpanderStatus expander_digital_write(const uint8_t hardware_address, EXPANDER_GPIO_PIN pin, GPIO_STATE state);

@@ -55,10 +55,6 @@ void spi_init(void) {
 					SPI_CR1_SSI |
 					(0b111 << SPI_CR1_BR_Pos));
 
-
-	  //SPI1->CR2 |= SPI_CR2_TXEIE; // Interrupts (disabled for now)
-	  //SPI1->CR2 |= SPI_CR2_RXNEIE;
-
 	  SPI1->CR1 |= SPI_CR1_SPE;
 }
 

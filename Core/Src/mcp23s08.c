@@ -38,13 +38,10 @@ static ExpanderStatus Expander_convert_spi_status(SPI_Status status) {
 	switch (status) {
 		case SPI_OK:
 			return EXPANDER_OK;
-			break;
 		case SPI_ERROR_TIMEOUT:
 			return EXPANDER_ERROR_TIMEOUT;
-			break;
 		case SPI_ERROR_INVALID_ARGUMENT:
 			return EXPANDER_ERROR_INVALID_ARGUMENT;
-			break;
 		default:
 			return EXPANDER_ERROR_UNKNOWN;
 	}
@@ -98,7 +95,7 @@ static ExpanderStatus expander_read(const uint8_t hardware_address, const uint8_
 		return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
-	if (buffer == NULL || length == 0u) {
+	if (buffer == NULL || length == 0u || length > (0x0B - r_address)) {
 		return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
@@ -160,7 +157,7 @@ ExpanderStatus expander_pin_mode(const uint8_t hardware_address, EXPANDER_GPIO_P
 	    return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
-	if (mode < GPIO_OUTPUT || mode > GPIO_INPUT) {
+	if (mode < EXPANDER_GPIO_OUTPUT || mode > EXPANDER_GPIO_INPUT) {
 	    return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
@@ -170,7 +167,7 @@ ExpanderStatus expander_pin_mode(const uint8_t hardware_address, EXPANDER_GPIO_P
 		return expander_status;
 	}
 
-	if (mode == GPIO_OUTPUT) {
+	if (mode == EXPANDER_GPIO_OUTPUT) {
 		byte &= ~(1u << (uint8_t)(pin));
 		expander_status = expander_write(hardware_address, 0x00, byte);
 	} else {
@@ -190,7 +187,7 @@ ExpanderStatus expander_digital_write(const uint8_t hardware_address, EXPANDER_G
 	    return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
-	if (state < LOW || state > HIGH) {
+	if (state < EXPANDER_LOW || state > EXPANDER_HIGH) {
 	    return EXPANDER_ERROR_INVALID_ARGUMENT;
 	}
 
@@ -200,9 +197,9 @@ ExpanderStatus expander_digital_write(const uint8_t hardware_address, EXPANDER_G
 		return expander_status;
 	}
 
-	if (state == LOW) {
+	if (state == EXPANDER_LOW) {
 		byte &= ~(1u << (uint8_t)(pin));
-		expander_status = Eexpander_write(hardware_address, 0x0A, byte);
+		expander_status = expander_write(hardware_address, 0x0A, byte);
 	} else {
 		byte |= (1u << (uint8_t)(pin));
 		expander_status = expander_write(hardware_address, 0x0A, byte);
@@ -231,9 +228,9 @@ ExpanderStatus expander_digital_read(const uint8_t hardware_address, EXPANDER_GP
 	}
 
 	if ((byte & (1u << (uint8_t)(pin))) == 0) {
-		*state = LOW;
+		*state = EXPANDER_LOW;
 	} else {
-		*state = HIGH;
+		*state = EXPANDER_HIGH;
 	}
 
 	return expander_status;
@@ -262,4 +259,3 @@ ExpanderStatus expander_read_port(const uint8_t hardware_address, uint8_t *buffe
 
 	return expander_status;
 }
-
